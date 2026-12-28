@@ -283,7 +283,7 @@
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
 
     .card.selected-sihua {
@@ -300,7 +300,8 @@
       position: relative;
       width: 100%;
       aspect-ratio: 3 / 4;
-      background: var(--surface-soft);
+      background: linear-gradient(110deg, #EFEAE1 8%, #F7F4EE 18%, #EFEAE1 33%);
+      background-size: 200% 100%;
       overflow: hidden;
       cursor: pointer;
     }
@@ -313,11 +314,12 @@
       user-select: none;
       -webkit-user-drag: none;
       -webkit-touch-callout: none;
-      transition: transform 0.28s ease;
+      opacity: 0;
+      transition: opacity 0.22s ease;
     }
 
-    .card:hover .thumb-wrap img {
-      transform: scale(1.025);
+    .thumb-wrap img.loaded {
+      opacity: 1;
     }
 
     .code-badge {
@@ -331,7 +333,6 @@
       font-size: 11px;
       font-weight: 600;
       letter-spacing: 0.04em;
-      backdrop-filter: blur(4px);
     }
 
     .status-badge {
@@ -996,51 +997,41 @@
     const MAX_SELECT = 10;
     const STORAGE_KEY = 'floral_pattern_selection_v1';
 
-    const PATTERNS = [
-      { id: 1,  code: "01", name: "云霞白菊",   file: "images/p01.jpg" },
-      { id: 2,  code: "02", name: "五彩绣球",   file: "images/p02.jpg" },
-      { id: 3,  code: "03", name: "古典香槟玫", file: "images/p03.jpg" },
-      { id: 4,  code: "04", name: "垂丝彩藤",   file: "images/p04.jpg" },
-      { id: 5,  code: "05", name: "复古金蝶",   file: "images/p05.jpg" },
-      { id: 6,  code: "06", name: "奶白玉玫",   file: "images/p06.jpg" },
-      { id: 7,  code: "07", name: "彩串紫藤",   file: "images/p07.jpg" },
-      { id: 8,  code: "08", name: "彩韵玫瑰",   file: "images/p08.jpg" },
-      { id: 9,  code: "09", name: "晴蓝白玫",   file: "images/p09.jpg" },
-      { id: 10, code: "10", name: "暖田碎玫",   file: "images/p10.jpg" },
-      { id: 11, code: "11", name: "暖阳橘玫",   file: "images/p11.jpg" },
-      { id: 12, code: "12", name: "暖黄玉瓣",   file: "images/p12.jpg" },
-      { id: 13, code: "13", name: "杏雾野菊",   file: "images/p13.jpg" },
-      { id: 14, code: "14", name: "柔紫幻花",   file: "images/p14.jpg" },
-      { id: 15, code: "15", name: "桃白波斯菊", file: "images/p15.jpg" },
-      { id: 16, code: "16", name: "油画金玫",   file: "images/p16.jpg" },
-      { id: 17, code: "17", name: "法式小玫瑰", file: "images/p17.jpg" },
-      { id: 18, code: "18", name: "灰蓝素花",   file: "images/p18.jpg" },
-      { id: 19, code: "19", name: "烟蓝粉菊",   file: "images/p19.jpg" },
-      { id: 20, code: "20", name: "烟雨疏玫",   file: "images/p20.jpg" },
-      { id: 21, code: "21", name: "珊瑚粉菊",   file: "images/p21.jpg" },
-      { id: 22, code: "22", name: "秋杏繁菊",   file: "images/p22.jpg" },
-      { id: 23, code: "23", name: "米韵粉玫",   file: "images/p23.jpg" },
-      { id: 24, code: "24", name: "粉橘花团",   file: "images/p24.jpg" },
-      { id: 25, code: "25", name: "粉紫藤萝",   file: "images/p25.jpg" },
-      { id: 26, code: "26", name: "紫丁白蔷",   file: "images/p26.jpg" },
-      { id: 27, code: "27", name: "紫雾玫菊",   file: "images/p27.jpg" },
-      { id: 28, code: "28", name: "紫霞落樱",   file: "images/p28.jpg" },
-      { id: 29, code: "29", name: "紫韵白玫",   file: "images/p29.jpg" },
-      { id: 30, code: "30", name: "繁密复古玫", file: "images/p30.jpg" },
-      { id: 31, code: "31", name: "绯红油画玫", file: "images/p31.jpg" },
-      { id: 32, code: "32", name: "莫奈粉玫",   file: "images/p32.jpg" },
-      { id: 33, code: "33", name: "蓝橘雏菊",   file: "images/p33.jpg" },
-      { id: 34, code: "34", name: "蓝空花韵",   file: "images/p34.jpg" },
-      { id: 35, code: "35", name: "蓝金织锦花", file: "images/p35.jpg" },
-      { id: 36, code: "36", name: "蓝雾粉簇",   file: "images/p36.jpg" },
-      { id: 37, code: "37", name: "蓝黄紫藤",   file: "images/p37.jpg" },
-      { id: 38, code: "38", name: "蜜桃暖玫",   file: "images/p38.jpg" },
-      { id: 39, code: "39", name: "鎏金卷草",   file: "images/p39.jpg" },
-      { id: 40, code: "40", name: "雾蓝杏玫",   file: "images/p40.jpg" },
-      { id: 41, code: "41", name: "雾蓝粉大丽", file: "images/p41.jpg" },
-      { id: 42, code: "42", name: "青雾紫玫",   file: "images/p42.jpg" },
-      { id: 43, code: "43", name: "香槟暖玫",   file: "images/p43.jpg" }
+    // 检测浏览器是否支持 WebP（现代 iOS/Android 微信 100% 支持，体积更小）
+    const SUPPORTS_WEBP = (() => {
+      try {
+        const c = document.createElement('canvas');
+        return c.getContext && c.getContext('2d')
+          ? c.toDataURL('image/webp').indexOf('data:image/webp') === 0
+          : false;
+      } catch (e) {
+        return false;
+      }
+    })();
+    const IMG_EXT = SUPPORTS_WEBP ? 'webp' : 'jpg';
+
+    const NAMES = [
+      "云霞白菊", "五彩绣球", "古典香槟玫", "垂丝彩藤", "复古金蝶",
+      "奶白玉玫", "彩串紫藤", "彩韵玫瑰", "晴蓝白玫", "暖田碎玫",
+      "暖阳橘玫", "暖黄玉瓣", "杏雾野菊", "柔紫幻花", "桃白波斯菊",
+      "油画金玫", "法式小玫瑰", "灰蓝素花", "烟蓝粉菊", "烟雨疏玫",
+      "珊瑚粉菊", "秋杏繁菊", "米韵粉玫", "粉橘花团", "粉紫藤萝",
+      "紫丁白蔷", "紫雾玫菊", "紫霞落樱", "紫韵白玫", "繁密复古玫",
+      "绯红油画玫", "莫奈粉玫", "蓝橘雏菊", "蓝空花韵", "蓝金织锦花",
+      "蓝雾粉簇", "蓝黄紫藤", "蜜桃暖玫", "鎏金卷草", "雾蓝杏玫",
+      "雾蓝粉大丽", "青雾紫玫", "香槟暖玫"
     ];
+
+    const PATTERNS = NAMES.map((name, idx) => {
+      const code = String(idx + 1).padStart(2, '0');
+      return {
+        id: idx + 1,
+        code,
+        name,
+        thumb: `thumbs/p${code}.${IMG_EXT}`,
+        full: `images/p${code}.${IMG_EXT}`
+      };
+    });
 
     let state = {
       selections: {},
@@ -1053,9 +1044,27 @@
 
     let currentLightboxList = [];
     let currentLightboxIdx = -1;
+    let lbReqToken = 0;
     let toastTimer = null;
+    let lazyObserver = null;
 
-    // 编码当前选单到短参数，如 "01s-02d-15s"
+    function initObserver() {
+      if ('IntersectionObserver' in window) {
+        lazyObserver = new IntersectionObserver((entries, obs) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              const img = entry.target;
+              if (img.dataset.src) {
+                img.src = img.dataset.src;
+                delete img.dataset.src;
+              }
+              obs.unobserve(img);
+            }
+          }
+        }, { rootMargin: '260px 0px' });
+      }
+    }
+
     function encodePickParam() {
       return state.order.map(id => {
         const p = PATTERNS.find(x => x.id === id);
@@ -1064,20 +1073,16 @@
       }).join('-');
     }
 
-    // 生成专属方案回看 URL
     function buildShareUrl() {
       const base = window.location.origin + window.location.pathname;
       const pick = encodePickParam();
       if (!pick) return base;
       const params = new URLSearchParams();
       params.set('pick', pick);
-      if (state.remark.trim()) {
-        params.set('note', state.remark.trim());
-      }
+      if (state.remark.trim()) params.set('note', state.remark.trim());
       return `${base}?${params.toString()}`;
     }
 
-    // 实时更新浏览器地址栏 URL（支持微信右上角直接转发当前方案）
     function syncUrlBar() {
       try {
         const pick = encodePickParam();
@@ -1092,7 +1097,6 @@
       } catch (e) {}
     }
 
-    // 优先从 URL 参数解析（点开客户发回的方案链接时直接展示），否则读本地缓存
     function loadState() {
       try {
         const params = new URLSearchParams(window.location.search);
@@ -1114,7 +1118,7 @@
             state.selections = sel;
             state.order = ord;
             state.remark = params.get('note') || '';
-            state.filter = 'selected'; // 点开方案链接默认直接看已选花型
+            state.filter = 'selected';
             state.openedFromUrl = true;
             return;
           }
@@ -1152,7 +1156,7 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
     }
 
     function getCounts() {
@@ -1162,6 +1166,20 @@
         else if (state.selections[id] === '独花') duhua++;
       }
       return { total: state.order.length, sihua, duhua };
+    }
+
+    // 局部更新单张卡片 DOM，避免重绘列表引起图片闪烁或重请求
+    function patchCardDOM(id) {
+      const card = document.querySelector(`.card[data-id="${id}"]`);
+      if (!card) return;
+      const sel = state.selections[id];
+      card.className = sel === '四花' ? 'card selected-sihua' : sel === '独花' ? 'card selected-duhua' : 'card';
+      const badge = card.querySelector('.status-badge');
+      if (badge) badge.textContent = sel ? `✓ ${sel}` : '';
+      const btnS = card.querySelector('[data-type="四花"]');
+      const btnD = card.querySelector('[data-type="独花"]');
+      if (btnS) btnS.classList.toggle('active-sihua', sel === '四花');
+      if (btnD) btnD.classList.toggle('active-duhua', sel === '独花');
     }
 
     function toggleChoice(id, type) {
@@ -1188,7 +1206,17 @@
         }
       }
       saveState();
-      updateUI();
+
+      // 如果当前在筛选子视图（已选/四花/独花）下取消或改类型，重绘列表；在“全部”视图下仅局部更新
+      if (state.filter === 'all') {
+        patchCardDOM(id);
+      } else {
+        if (state.order.length === 0) state.filter = 'all';
+        renderGrid();
+      }
+      updateCounters();
+      if (document.getElementById('summaryModal').classList.contains('open')) renderSummaryModal();
+      if (document.getElementById('lightbox').classList.contains('open')) updateLightboxUI(false);
       return true;
     }
 
@@ -1202,7 +1230,6 @@
         if (q && !p.name.toLowerCase().includes(q) && !p.code.includes(q)) return false;
         return true;
       });
-      // 在“已选”标签下按勾选先后顺序排列，方便对照选单
       if (state.filter === 'selected') {
         list.sort((a, b) => state.order.indexOf(a.id) - state.order.indexOf(b.id));
       }
@@ -1218,6 +1245,8 @@
         b.classList.toggle('active', b.dataset.filter === state.filter);
       });
 
+      if (lazyObserver) lazyObserver.disconnect();
+
       if (list.length === 0) {
         grid.innerHTML = '';
         empty.style.display = 'block';
@@ -1225,14 +1254,19 @@
       }
       empty.style.display = 'none';
 
-      grid.innerHTML = list.map(p => {
+      // 首屏前 6 张立即高优先级加载（总共仅 ~60KB），其余严格按滚动懒加载，避免并发拥塞
+      grid.innerHTML = list.map((p, index) => {
         const sel = state.selections[p.id];
         const cardCls = sel === '四花' ? 'card selected-sihua' : sel === '独花' ? 'card selected-duhua' : 'card';
         const badgeText = sel ? `✓ ${sel}` : '';
+        const eager = index < 6 || !lazyObserver;
+        const imgAttr = eager
+          ? `src="${p.thumb}" fetchpriority="high"`
+          : `data-src="${p.thumb}"`;
         return `
           <article class="${cardCls}" data-id="${p.id}">
             <div class="thumb-wrap" data-zoom="${p.id}">
-              <img src="${p.file}" alt="${p.name}" loading="lazy" decoding="async" />
+              <img ${imgAttr} alt="${p.name}" decoding="async" onload="this.classList.add('loaded')" />
               <span class="code-badge">#${p.code}</span>
               <span class="status-badge">${badgeText}</span>
               <span class="zoom-hint">查看大图</span>
@@ -1247,6 +1281,10 @@
           </article>
         `;
       }).join('');
+
+      if (lazyObserver) {
+        grid.querySelectorAll('img[data-src]').forEach(img => lazyObserver.observe(img));
+      }
     }
 
     function updateSharedBanner() {
@@ -1310,7 +1348,7 @@
         const sel = state.selections[id];
         return `
           <div class="selected-item">
-            <img class="selected-thumb" src="${p.file}" alt="${p.name}" />
+            <img class="selected-thumb" src="${p.thumb}" alt="${p.name}" />
             <div class="selected-info">
               <div class="selected-name">${idx + 1}. ${p.name}</div>
               <div class="selected-code">编号 #${p.code}</div>
@@ -1325,13 +1363,31 @@
       }).join('');
     }
 
-    function updateLightboxUI() {
+    function updateLightboxUI(reloadImg = true) {
       if (currentLightboxIdx < 0 || !currentLightboxList[currentLightboxIdx]) return;
       const p = currentLightboxList[currentLightboxIdx];
       const sel = state.selections[p.id];
       document.getElementById('lbTitle').textContent = `#${p.code} ${p.name}（${currentLightboxIdx + 1}/${currentLightboxList.length}）`;
-      document.getElementById('lbImg').src = p.file;
-      document.getElementById('lbImg').alt = p.name;
+
+      if (reloadImg) {
+        const lbImg = document.getElementById('lbImg');
+        // 先 0ms 显示已缓存的缩略图，再无缝替换为清晰预览图（仅 ~22KB）
+        lbImg.src = p.thumb;
+        lbImg.alt = p.name;
+        const token = ++lbReqToken;
+        const hd = new Image();
+        hd.onload = () => {
+          if (token === lbReqToken) lbImg.src = p.full;
+        };
+        hd.src = p.full;
+
+        // 顺手预加载下一张预览图
+        const nextP = currentLightboxList[(currentLightboxIdx + 1) % currentLightboxList.length];
+        if (nextP && nextP.id !== p.id) {
+          const pre = new Image();
+          pre.src = nextP.full;
+        }
+      }
 
       const btnS = document.getElementById('lbSihua');
       const btnD = document.getElementById('lbDuhua');
@@ -1347,12 +1403,8 @@
     function updateUI() {
       renderGrid();
       updateCounters();
-      if (document.getElementById('summaryModal').classList.contains('open')) {
-        renderSummaryModal();
-      }
-      if (document.getElementById('lightbox').classList.contains('open')) {
-        updateLightboxUI();
-      }
+      if (document.getElementById('summaryModal').classList.contains('open')) renderSummaryModal();
+      if (document.getElementById('lightbox').classList.contains('open')) updateLightboxUI(false);
     }
 
     function buildExportText() {
@@ -1434,7 +1486,7 @@
         if (currentLightboxIdx >= 0) {
           document.getElementById('lightbox').classList.add('open');
           document.body.style.overflow = 'hidden';
-          updateLightboxUI();
+          updateLightboxUI(true);
         }
       }
     });
@@ -1444,7 +1496,6 @@
       updateUI();
     });
 
-    // 筛选
     document.getElementById('filterTabs').addEventListener('click', e => {
       const btn = e.target.closest('[data-filter]');
       if (!btn) return;
@@ -1452,7 +1503,6 @@
       updateUI();
     });
 
-    // 搜索
     const searchInput = document.getElementById('searchInput');
     const searchClear = document.getElementById('searchClear');
     searchInput.addEventListener('input', () => {
@@ -1467,7 +1517,6 @@
       renderGrid();
     });
 
-    // Lightbox 控制
     function closeLightbox() {
       document.getElementById('lightbox').classList.remove('open');
       document.body.style.overflow = '';
@@ -1475,7 +1524,7 @@
     function stepLightbox(delta) {
       if (!currentLightboxList.length) return;
       currentLightboxIdx = (currentLightboxIdx + delta + currentLightboxList.length) % currentLightboxList.length;
-      updateLightboxUI();
+      updateLightboxUI(true);
     }
 
     document.getElementById('lbClose').addEventListener('click', closeLightbox);
@@ -1490,7 +1539,6 @@
       if (p) toggleChoice(p.id, '独花');
     });
 
-    // 触摸滑动切图
     let touchStartX = 0;
     const lbStage = document.getElementById('lbStage');
     lbStage.addEventListener('touchstart', e => {
@@ -1498,12 +1546,9 @@
     }, { passive: true });
     lbStage.addEventListener('touchend', e => {
       const dx = e.changedTouches[0].clientX - touchStartX;
-      if (Math.abs(dx) > 45) {
-        stepLightbox(dx < 0 ? 1 : -1);
-      }
+      if (Math.abs(dx) > 45) stepLightbox(dx < 0 ? 1 : -1);
     }, { passive: true });
 
-    // 键盘支持（电脑端）
     document.addEventListener('keydown', e => {
       if (!document.getElementById('lightbox').classList.contains('open')) return;
       if (e.key === 'Escape') closeLightbox();
@@ -1511,7 +1556,6 @@
       else if (e.key === 'ArrowRight') stepLightbox(1);
     });
 
-    // 已选清单弹窗
     function openSummary() {
       document.getElementById('remarkInput').value = state.remark;
       renderSummaryModal();
@@ -1534,7 +1578,10 @@
         if (state.selections[id] !== type) {
           state.selections[id] = type;
           saveState();
-          updateUI();
+          if (state.filter === 'all') patchCardDOM(id);
+          else renderGrid();
+          updateCounters();
+          renderSummaryModal();
         }
         return;
       }
@@ -1543,9 +1590,7 @@
         const id = Number(rm.dataset.mremove);
         delete state.selections[id];
         state.order = state.order.filter(x => x !== id);
-        if (state.order.length === 0 && state.filter === 'selected') {
-          state.filter = 'all';
-        }
+        if (state.order.length === 0 && state.filter === 'selected') state.filter = 'all';
         saveState();
         updateUI();
       }
@@ -1570,7 +1615,6 @@
       }
     });
 
-    // 复制结果
     document.getElementById('copyResultBtn').addEventListener('click', handleExport);
     document.getElementById('modalCopyBtn').addEventListener('click', handleExport);
     document.getElementById('copyClose').addEventListener('click', () => {
@@ -1587,12 +1631,11 @@
       showToast(ok ? '已再次复制到剪贴板' : '请手动全选文本框内容复制');
     });
 
-    // 轻度防右键保存原图
     document.addEventListener('contextmenu', e => {
       if (e.target.tagName === 'IMG') e.preventDefault();
     });
 
-    // 初始化
+    initObserver();
     loadState();
     updateUI();
   </script>
